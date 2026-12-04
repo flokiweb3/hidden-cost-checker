@@ -10,3 +10,6 @@ media/raw/
 media/build/
 media/check/
 media/*.mp4
+
+# rendered media (rebuild with scripts/make_terminal.py, record.py and make_videos.py)
+media/

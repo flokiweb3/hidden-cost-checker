@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:JB;src:url('/static/fonts/JetBrainsMono-Variable.ttf');font-weight:100 800}
+@font-face{font-family:IN;src:url('/static/fonts/Inter-Variable.ttf');font-weight:100 900}
+html,body{margin:0;background:#07090c;height:100%}
+body{background:radial-gradient(1000px 500px at 80% -10%,rgba(42,212,255,.08),transparent 60%),radial-gradient(800px 400px at 0% 100%,rgba(0,229,160,.06),transparent 60%),#07090c;display:flex;align-items:center;justify-content:center}
+.win{width:1640px;height:960px;background:#0b1016;border:1px solid #1d2733;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;display:flex;flex-direction:column}
+.bar{height:46px;display:flex;align-items:center;gap:9px;padding:0 18px;border-bottom:1px solid #1a222d;background:#0d131a}
+.bar i{width:12px;height:12px;border-radius:50%;background:#2a3542}
+.bar span{margin-left:14px;font:500 15px IN;color:#7d8b99}.bar b{margin-left:auto;font:500 15px JB;color:#7d8b99}
+pre{margin:0;padding:22px 34px;font:400 22px/1.5 JB;color:#c9d4de;white-space:pre-wrap;flex:1;overflow:hidden}
+.p{color:#00e5a0}.cm{color:#5d6b79}.out{color:#e6edf3}.k{color:#2ad4ff}.s{color:#ffb547}.env{color:#ff9fb3}
+.cur{display:inline-block;width:11px;height:24px;background:#00e5a0;vertical-align:-4px;animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+</style></head><body><div class="win"><div class="bar"><i></i><i></i><i></i><span>hidden-cost-checker — first API calls</span><b>real calls · __WHEN__</b></div><pre id="t"></pre></div>
+<script>
+const steps=__STEPS__;
+const el=document.getElementById('t');
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function colorCmd(s){return esc(s).replace(/\$COINGECKO_API_KEY/g,'<span class="env">$COINGECKO_API_KEY</span>').replace(/(https:[^"]+)/g,'<span class="k">$1</span>');}
+function colorOut(s){return esc(s).replace(/("[^"]*")(\s*:)/g,'<span class="k">$1</span>$2').replace(/:\s("[^"]*")/g,': <span class="s">$1</span>');}
+let html='';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function run(){
+  await sleep(600);
+  for(const st of steps){
+    if(st.t==='out'){ await sleep(450); html+='<span class="out">'+colorOut(st.c)+'</span>\n\n'; el.innerHTML=html+'<span class="p">$ </span><span class="cur"></span>'; await sleep(1700); continue; }
+    const pre = st.t==='cmd' ? '<span class="p">$ </span>' : '';
+    const cls = st.t==='comment' ? 'cm' : '';
+    for(let i=1;i<=st.c.length;i+= (st.t==='cmd'?3:2)){
+      const part=st.c.slice(0,i);
+      el.innerHTML=html+pre+'<span class="'+cls+'">'+(st.t==='cmd'?colorCmd(part):esc(part))+'</span><span class="cur"></span>';
+      await sleep(16);
+    }
+    html+=pre+'<span class="'+cls+'">'+(st.t==='cmd'?colorCmd(st.c):esc(st.c))+'</span>\n';
+    el.innerHTML=html+'<span class="cur"></span>';
+    await sleep(st.t==='cmd'?500:250);
+  }
+  document.body.dataset.done='1';
+}
+run();
+</script></body></html>

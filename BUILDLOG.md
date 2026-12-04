@@ -74,6 +74,13 @@ Public repo https://github.com/flokiweb3/hidden-cost-checker. Vercel project cre
 deploy READY at https://hidden-cost-checker.vercel.app. With no key set yet it shows the "key not configured" banner
 instead of crashing (`/api/health` → `key_configured: false`). Key is added in Vercel project settings, never in the repo.
 
+### 12:05 to 12:10 UTC: recorded the demo clips from the live site
+The Vercel project got its key and went live at https://hidden-cost-checker.vercel.app. Real recordings, no mock data.
+What the app showed on screen:
+- 12:05 UTC, SOL $1,000 buy: Orca SOL/USDC est. $0.12 (0.012%). $10,000 buy: est. $11.55 (0.115%).
+- 12:06 UTC, BONK $10,000 buy: Orca Bonk/SOL est. $917.47 (9.175%). Busiest pool by volume (Meteora Bonk/USDC): est. $977.05.
+- 12:07 UTC, Humidifi SOL/USDC: reserve $101.9K, 24h volume $26.61M, est. impact 16.4% for $10K, observed gap 0.4 bps (96 pairs).
+
 ### Lessons
 1. **Reported liquidity is not executable depth.** A pool with a $102K reserve traded $26.8M in a day
    and filled tight. A pool with a $0.00 reserve traded $38M. Check volume against liquidity before
