@@ -1,0 +1,12 @@
+.env
+.env.*
+!env.example
+.venv/
+__pycache__/
+*.pyc
+server.log
+# rendered media (rebuild with scripts/record.py + scripts/make_videos.py)
+media/raw/
+media/build/
+media/check/
+media/*.mp4

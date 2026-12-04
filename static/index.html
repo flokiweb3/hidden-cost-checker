@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Hidden Cost Checker · What a Solana swap really costs</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo"><span></span><span></span><span></span></div>
+    <div>
+      <h1>HIDDEN<b>COST</b>CHECKER</h1>
+      <p class="sub">See what a Solana swap really costs, pool by pool, before you trade</p>
+    </div>
+  </div>
+  <div class="status">
+    <div class="pill" id="live" data-testid="live-pill"><i></i><span>connecting</span></div>
+    <div class="clock"><span class="k">UTC</span> <span id="clock">--:--:--</span></div>
+    <div class="clock"><span class="k">UPDATED</span> <span id="updated" data-testid="updated">--</span></div>
+  </div>
+</header>
+
+<section class="controls panel" id="controls">
+  <div class="c-token">
+    <label for="token-input">Token <em>symbol or Solana mint</em></label>
+    <div class="suggest-wrap">
+      <input id="token-input" data-testid="token-input" type="text" autocomplete="off" spellcheck="false" placeholder="Search a symbol, or paste a mint address">
+      <div id="suggest" hidden></div>
+    </div>
+    <div class="presets" id="presets" data-testid="presets"><span class="k">Presets</span></div>
+  </div>
+  <div class="c-size">
+    <label for="size-input">Trade size <em>USD</em></label>
+    <div class="size-row">
+      <span class="dollar">$</span>
+      <input id="size-input" data-testid="size-input" type="text" inputmode="decimal" value="1000">
+    </div>
+    <div class="chips" id="sizes">
+      <button type="button" data-size="100">$100</button>
+      <button type="button" data-size="1000" class="on">$1,000</button>
+      <button type="button" data-size="10000">$10,000</button>
+      <button type="button" data-size="100000">$100,000</button>
+    </div>
+  </div>
+  <div class="c-side">
+    <label>Side</label>
+    <div class="seg" id="side">
+      <button type="button" id="side-buy" data-side="buy" class="on">Buy</button>
+      <button type="button" id="side-sell" data-side="sell">Sell</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="all-pairs"> <span>Include pools paired with tokens CoinGecko doesn't list</span></label>
+  </div>
+  <div class="c-go"><button type="button" id="run-btn" data-testid="run-btn">Check cost</button></div>
+</section>
+
+<div id="results" data-state="idle" data-testid="results">
+  <div id="empty" class="empty">Pick a preset or search a token. Then choose a trade size and see where it costs least.</div>
+  <div id="error" class="errbox" hidden></div>
+  <div id="out" hidden>
+    <section class="kpis" id="kpis"></section>
+    <main class="grid">
+      <section class="panel p-main">
+        <div class="ph"><h2><em>01</em> Pools ranked by estimated cost</h2><span class="tag warn">estimate · constant-product model, not a quote</span></div>
+        <p class="headline" id="headline" data-testid="headline"></p>
+        <div class="tbl-wrap"><table id="pool-table" data-testid="pool-table"><thead><tr>
+          <th>#</th><th>DEX</th><th>Pair</th><th class="r">Pool fee</th><th class="r">Reserve</th><th class="r">Volume 24h</th>
+          <th class="r">Est. impact</th><th class="r">Est. cost</th><th class="cost-col">Cost for your size</th>
+          <th class="r" title="Median gap between buy and sell execution prices that landed within 30 seconds of each other, from the pool's last 300 trades. Typical trade size, not yours.">Observed gap</th>
+          <th class="r" title="Trades in the pool's last 300 that were at least as big as your size">Trades ≥ size</th><th>Notes</th>
+        </tr></thead><tbody></tbody></table></div>
+        <div class="pf"><span>/onchain/…/tokens/{mint}/pools · /pools/multi · /pools/{pool}/trades</span><span id="gen"></span></div>
+      </section>
+
+      <section class="panel p-flag" id="flag-panel" hidden>
+        <div class="ph"><h2><em>02</em> Flagged pools · not ranked</h2><span class="tag warn">suspicious reported liquidity</span></div>
+        <div class="tbl-wrap"><table id="flag-table" data-testid="flag-table"><thead><tr>
+          <th>DEX</th><th>Pair</th><th class="r">Reported reserve</th><th class="r">Volume 24h</th><th>Why it's flagged</th>
+        </tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <section class="panel p-note">
+        <div class="ph"><h2><em>03</em> How to read this</h2></div>
+        <div class="isnot">
+          <div><h4>What the numbers are</h4><ul>
+            <li><b>Est. impact</b> is size ÷ (half the reported reserve + size). It assumes a constant-product pool split 50/50 and ignores anything CoinGecko doesn't report.</li>
+            <li><b>Pool fee</b> is shown only when CoinGecko reports it. When it says "not reported", the fee is not in the estimate.</li>
+            <li><b>Observed gap</b> comes from real recent trades: buy price vs sell price within 30 seconds. It reflects typical trade size, fees and spread, not your size.</li>
+          </ul></div>
+          <div><h4>What this is not</h4><ul>
+            <li>Not a swap quote. Orca, Meteora and other concentrated-liquidity pools can fill much deeper than the estimate. Others fill worse.</li>
+            <li>Not financial advice, a signal or a price prediction. It estimates a cost, not a direction.</li>
+            <li>Not complete. Routers split trades across pools, and priority fees and tips are not included.</li>
+          </ul></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<footer class="foot">
+  <div>Built for the Long Tail hackathon (Superteam × CoinGecko). Estimates only. Not financial advice.</div>
+  <div class="foot-r">
+    <a class="attr" href="https://www.geckoterminal.com?utm_source=hidden-cost-checker&utm_medium=referral" target="_blank" rel="noopener"><span>On-chain data powered by</span><img src="/static/brand/geckoterminal-lockup-dark.svg" alt="GeckoTerminal"></a>
+    <a class="attr" href="https://www.coingecko.com/en/api?utm_source=hidden-cost-checker&utm_medium=referral" target="_blank" rel="noopener"><span>Data by CoinGecko API ·</span><img src="/static/brand/coingecko-api-lockup-dark.svg" alt="CoinGecko API"></a>
+  </div>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
