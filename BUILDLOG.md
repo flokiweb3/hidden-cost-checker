@@ -69,6 +69,11 @@ Estimated total cost, cheapest pool (side = buy), pool fee not reported unless s
 For BONK the busiest pool by volume (Meteora Bonk/USDC) is est. $970.65 for $10K, vs $919.72 in the cheapest.
 The most expensive ranked BONK pool: $9,059.68 for the same $10K.
 
+### 11:57 UTC: published
+Public repo https://github.com/flokiweb3/hidden-cost-checker. Vercel project created and Git-linked; first production
+deploy READY at https://hidden-cost-checker.vercel.app. With no key set yet it shows the "key not configured" banner
+instead of crashing (`/api/health` → `key_configured: false`). Key is added in Vercel project settings, never in the repo.
+
 ### Lessons
 1. **Reported liquidity is not executable depth.** A pool with a $102K reserve traded $26.8M in a day
    and filled tight. A pool with a $0.00 reserve traded $38M. Check volume against liquidity before

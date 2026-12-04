@@ -12,6 +12,8 @@ Built on **4 Dec 2026**, during the hackathon window. See [BUILDLOG.md](BUILDLOG
 
 > Estimates only. Not a swap quote, not financial advice, not a price prediction.
 
+Live: https://hidden-cost-checker.vercel.app
+
 ![Hidden Cost Checker](docs/screenshots/03-sol-10000-buy.png)
 
 ## What it shows
